@@ -75,7 +75,7 @@ public class QuickGuideUI : MonoBehaviour
     {
         bool playerTurn = PlayerCharacterBase._currentPlayer != null && PlayerCharacterBase._currentPlayer.IsPlayerTurn;
         string status = playerTurn
-            ? "YOUR TURN  —  WASD / Arrows or Click glowing tile"
+            ? "YOUR TURN - WASD / Arrows or Click tile"
             : "OPPONENT TURN...";
 
         Rect bar = new Rect(14f, 14f, 430f, 34f);
@@ -112,7 +112,7 @@ public class QuickGuideUI : MonoBehaviour
         titleStyle.fontStyle = FontStyle.Bold;
         titleStyle.alignment = TextAnchor.MiddleCenter;
         titleStyle.normal.textColor = Color.white;
-        GUI.Label(new Rect(card.x, card.y + 18f, card.width, 36f), "FORLOOP — QUICK GUIDE", titleStyle);
+        GUI.Label(new Rect(card.x, card.y + 18f, card.width, 36f), "FORLOOP - QUICK GUIDE", titleStyle);
 
         GUIStyle subStyle = new GUIStyle(GUI.skin.label);
         subStyle.fontSize = 13;
@@ -129,7 +129,7 @@ public class QuickGuideUI : MonoBehaviour
         string guideText =
             "<b>• Move on Board:</b>  <color=#5CEEFF>W A S D</color> / <color=#5CEEFF>Arrow Keys</color> or <color=#5CEEFF>Click</color> a glowing tile\n\n" +
             "<b>• Camera View:</b>  <color=#5CEEFF>Up / Down</color> or <color=#5CEEFF>Scroll</color> to switch Board & Overview\n\n" +
-            "<b>• Combat Arena:</b>  <color=#5CEEFF>A / D</color> to dodge, <color=#5CEEFF>Left Click</color> to aim & shoot\n\n" +
+            "<b>• Combat Arena:</b>  <color=#5CEEFF>W A S D / Space</color> to move & jump, <color=#5CEEFF>Left Click</color> to shoot\n\n" +
             "<b>• Objective:</b>  Cross the board & defeat enemies in your path";
 
         GUI.Label(new Rect(card.x + 28f, card.y + 92f, card.width - 56f, 165f), guideText, bodyStyle);

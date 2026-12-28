@@ -33,16 +33,17 @@ public class EnemyBase : CharacterBase
             return;
         }
 
-        try
+        if (_currentPathNum < _path.Length)
         {
+            _OnMoveComplete.RemoveAllListeners();
+            _OnMoveComplete.AddListener(() => StartFight());
             MoveToPoint(_path[_currentPathNum]);
+            _currentPathNum++;
         }
-        catch
+        else
         {
             TryStartFight();
         }
-        _currentPathNum++;
-        _OnMoveComplete.AddListener(() => StartFight());
     }
 
     protected override void Start()
@@ -69,7 +70,7 @@ public class EnemyBase : CharacterBase
 
         if(_instantiateOnStep != ChessSystem.currentStep)
         {
-            _setupAction = () => Setup();
+            _setupAction = () => StartCoroutine(Setup());
             ChessSystem.onNextStep.AddListener(_setupAction);
         }
         else

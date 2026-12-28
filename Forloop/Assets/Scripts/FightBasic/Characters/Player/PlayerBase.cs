@@ -12,12 +12,15 @@ public class PlayerBase : MonoBehaviour, IDamagable
     public bool canBeDamaged = true;
 
     [SerializeField] protected float _maxMoveSpeed, _maxHealth;
+    [SerializeField] protected float _jumpSpeed = 10.5f;
+    [SerializeField] protected float _gravity = -24f;
     [SerializeField] protected InputActionReference _action;
     protected ActorBody _actorBody;
     protected bool _canBeDamaged = true;
-    protected float _horizontal, _jumpTimer, _fallTimer, _currentHealth;
+    protected float _horizontal, _verticalVelocity, _jumpTimer, _fallTimer, _currentHealth;
     protected float _afterDamageCooldown = 1f;
     protected Vector2 _velocity;
+    bool _jumpBuffered;
 
     public void Damage(int damage)
     {
@@ -113,10 +116,22 @@ public class PlayerBase : MonoBehaviour, IDamagable
 
     protected virtual void OnEnable()
     {
-        _action.action.Enable();
+        if (_action != null && _action.action != null)
+        {
+            _action.action.Enable();
+            _action.action.performed += OnInputActionMove;
+            _action.action.canceled += OnInputActionCancel;
+        }
+    }
 
-        _action.action.performed += ctx => Move(ctx.ReadValue<float>());
-        _action.action.canceled += ctx => _horizontal = 0;
+    void OnInputActionMove(InputAction.CallbackContext ctx)
+    {
+        Move(ctx.ReadValue<float>());
+    }
+
+    void OnInputActionCancel(InputAction.CallbackContext ctx)
+    {
+        _horizontal = 0;
     }
 
     protected virtual void Move(float horizontal)
@@ -126,17 +141,51 @@ public class PlayerBase : MonoBehaviour, IDamagable
 
     protected virtual void OnDisable()
     {
-        _action.action.Disable();
+        if (_action != null && _action.action != null)
+        {
+            _action.action.performed -= OnInputActionMove;
+            _action.action.canceled -= OnInputActionCancel;
+            _action.action.Disable();
+        }
+    }
+
+    protected virtual void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space))
+            _jumpBuffered = true;
     }
 
     protected virtual void FixedUpdate()
     {
-        if (Mathf.Abs(_horizontal) > .5f)
+        float inputX = _horizontal;
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) inputX = -1f;
+        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) inputX = 1f;
+
+        if (Mathf.Abs(inputX) > .1f)
+            _velocity.x = Mathf.Sign(inputX) * _maxMoveSpeed * Time.fixedDeltaTime;
+        else
+            _velocity.x = 0f;
+
+        if (_actorBody.collisions.below && _verticalVelocity < 0f)
+            _verticalVelocity = 0f;
+        if (_actorBody.collisions.above && _verticalVelocity > 0f)
+            _verticalVelocity = 0f;
+
+        if (_jumpBuffered && _actorBody.collisions.below)
         {
-            _velocity += Vector2.right *
-                ((_horizontal > 0 ? _maxMoveSpeed : -_maxMoveSpeed) 
-                * Time.fixedDeltaTime);
+            _verticalVelocity = _jumpSpeed;
+            _jumpBuffered = false;
         }
+        else if (_jumpBuffered && !_actorBody.collisions.below)
+        {
+            _jumpBuffered = false;
+        }
+
+        if ((Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) && !_actorBody.collisions.below)
+            _verticalVelocity = Mathf.Min(_verticalVelocity, -12f);
+
+        _verticalVelocity += _gravity * Time.fixedDeltaTime;
+        _velocity.y = _verticalVelocity * Time.fixedDeltaTime;
 
         _actorBody.Move(_velocity);
         _velocity = Vector2.zero;

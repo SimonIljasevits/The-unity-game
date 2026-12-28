@@ -18,8 +18,7 @@ public class CharacterBase : MonoBehaviour, IComparer
 
     private readonly float _minRotationLerpingStopDistance = 2.5f;
     private readonly float _rotationSpeed = 32f;
-    private readonly float _moveDuration = 0.16f;
-    private readonly float _hopHeight = 0.28f;
+    private readonly float _moveDuration = 0.14f;
 
 
     public int Compare(object x, object y)
@@ -147,7 +146,6 @@ public class CharacterBase : MonoBehaviour, IComparer
             float t = Mathf.Clamp01(elapsed / _moveDuration);
             float ease = 1f - Mathf.Pow(1f - t, 3f);
             Vector3 nextPos = Vector3.Lerp(startPos, endPos, ease);
-            nextPos.y += Mathf.Sin(t * Mathf.PI) * _hopHeight;
 
             _rigidbody.MovePosition(nextPos);
             yield return new WaitForFixedUpdate();

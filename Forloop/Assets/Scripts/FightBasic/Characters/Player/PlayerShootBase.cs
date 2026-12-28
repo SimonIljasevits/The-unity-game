@@ -20,8 +20,10 @@ public class PlayerShootBase : PlayerBase
             .GetComponent<Camera>();
     }
 
-    protected virtual void Update()
+    protected override void Update()
     {
+        base.Update();
+
         if (Input.GetMouseButton(0))
         {
             Shoot();
