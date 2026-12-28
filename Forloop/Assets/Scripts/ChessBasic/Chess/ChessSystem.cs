@@ -39,7 +39,7 @@ public class ChessSystem : MonoBehaviour
     private Camera _mainCamera;
     private int _currentHalfStep, _currentStep;
 
-    public static void NextHalfStep(float duration = .2f)
+    public static void NextHalfStep(float duration = .06f)
     {
         instance.StartCoroutine(instance.NextHalfStepCooldown(duration));
     } 
@@ -98,7 +98,7 @@ public class ChessSystem : MonoBehaviour
 
     public void StartChessSteps()
     {
-        StartCoroutine(NextFirstStepCooldown(2f));
+        StartCoroutine(NextFirstStepCooldown(.45f));
     }
 
     private IEnumerator NextFirstStepCooldown(float duration)
@@ -144,6 +144,7 @@ public class ChessSystem : MonoBehaviour
     private void Awake()
     {
         instance = this;
+        QuickGuideUI.EnsureExists();
 
         _mainCamera = Camera.main;
 

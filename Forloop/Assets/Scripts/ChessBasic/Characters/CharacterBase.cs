@@ -16,10 +16,10 @@ public class CharacterBase : MonoBehaviour, IComparer
     protected UnityEvent _OnMoveComplete = new UnityEvent();
     protected Coroutine _rotationInstance;
 
-    private readonly float _minRotationLerpingStopDistance = 1f;
-    private readonly float _minMovingLerpingStopDistance = 1e-05f;
-    private readonly float _rotationSpeed = 14;
-    private readonly float _moveSpeed = 15;
+    private readonly float _minRotationLerpingStopDistance = 2.5f;
+    private readonly float _rotationSpeed = 32f;
+    private readonly float _moveDuration = 0.16f;
+    private readonly float _hopHeight = 0.28f;
 
 
     public int Compare(object x, object y)
@@ -66,15 +66,15 @@ public class CharacterBase : MonoBehaviour, IComparer
     {
         if (characterType == TileSlot.Player)
         {
-            yield return new WaitForSeconds(.5f);
+            yield return new WaitForSeconds(.12f);
         }
         else if (characterType == TileSlot.Enemy)
         {
-            yield return new WaitForSeconds(Random.Range(.6f, .7f));
+            yield return new WaitForSeconds(Random.Range(.16f, .24f));
         }
         else if (characterType == TileSlot.Wall)
         {
-            yield return new WaitForSeconds(Random.Range(.7f, 1f));
+            yield return new WaitForSeconds(Random.Range(.2f, .32f));
         }
 
         ChessTile tile = ChessSystem.ConvertCordinates(boardPos);
@@ -136,18 +136,25 @@ public class CharacterBase : MonoBehaviour, IComparer
 
     protected IEnumerator MoveToPos(Vector2 boardPos)
     {
-        Vector3 pos = ChessSystem.ConvertCordinates(boardPos).transform.position;
-        pos.y = transform.position.y;
+        Vector3 startPos = transform.position;
+        Vector3 endPos = ChessSystem.ConvertCordinates(boardPos).transform.position;
+        endPos.y = startPos.y;
 
-        while (Vector3.Distance(pos, transform.position) >
-            _minMovingLerpingStopDistance)
+        float elapsed = 0f;
+        while (elapsed < _moveDuration)
         {
-            _rigidbody.MovePosition(
-                Vector3.Lerp(transform.position, pos, _moveSpeed * 
-                Time.fixedDeltaTime));
+            elapsed += Time.fixedDeltaTime;
+            float t = Mathf.Clamp01(elapsed / _moveDuration);
+            float ease = 1f - Mathf.Pow(1f - t, 3f);
+            Vector3 nextPos = Vector3.Lerp(startPos, endPos, ease);
+            nextPos.y += Mathf.Sin(t * Mathf.PI) * _hopHeight;
 
+            _rigidbody.MovePosition(nextPos);
             yield return new WaitForFixedUpdate();
         }
+
+        _rigidbody.MovePosition(endPos);
+        transform.position = endPos;
          
         ChessSystem.ConvertCordinates(boardPos).tileSlot = characterType;
         ChessSystem.ConvertCordinates(this.boardPos).tileSlot = TileSlot.Open;
@@ -170,12 +177,14 @@ public class CharacterBase : MonoBehaviour, IComparer
         while (Mathf.Abs(Quaternion.Angle(transform.rotation, rotation)) >
                 _minRotationLerpingStopDistance)
         {
-            _rigidbody.MoveRotation(Quaternion.Lerp(transform.rotation,
-                rotation, _rotationSpeed * Time.fixedDeltaTime));
+            _rigidbody.MoveRotation(Quaternion.Slerp(transform.rotation,
+                rotation, 1f - Mathf.Exp(-_rotationSpeed * Time.fixedDeltaTime)));
 
             yield return new WaitForFixedUpdate();
         }
 
+        _rigidbody.MoveRotation(rotation);
+        transform.rotation = rotation;
         _rotationInstance = null;
 
         _OnRotationComplete.Invoke();

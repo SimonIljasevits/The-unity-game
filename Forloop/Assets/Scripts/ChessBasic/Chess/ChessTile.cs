@@ -13,19 +13,24 @@ public class ChessTile : MonoBehaviour
         = new UnityEvent<ChessTile>();
 
     private MeshRenderer _meshRenderer;
-    private float _dissolveSpeed = 10f;
-    private float _lerpingSpeed = 5f;
-    private float _minLerpingDistance = .001f;
-    private bool _isTurningOn, _deltaSelected;
+    private float _dissolveSpeed = 14f;
+    private float _lerpingSpeed = 14f;
+    private float _minLerpingDistance = .005f;
+    private bool _isTurningOn, _deltaSelected, _isActiveTurnTile;
     private Vector3 _standartPos;
+    private Color _baseColor;
+    private bool _hasBaseColor;
+    private Coroutine _dissolveCoroutine;
+    private Coroutine _moveCoroutine;
     private LerpingDirection _curDir;
 
     public void Turn(bool on)
     {
-        if (on)
-        {
-            transform.position = _standartPos;
-        }
+        _isActiveTurnTile = on;
+        UpdateTileHighlight();
+
+        if (_moveCoroutine != null) StopCoroutine(_moveCoroutine);
+        _moveCoroutine = StartCoroutine(LerpToPoint(on ? _standartPos + Vector3.up * 0.12f : _standartPos));
 
         if (isSelected)
         {
@@ -33,7 +38,42 @@ public class ChessTile : MonoBehaviour
         }
 
         material.SetFloat("Dissolve", on ? .2f : .7f);
-        StartCoroutine(Dissolve(on));
+        if (_dissolveCoroutine != null) StopCoroutine(_dissolveCoroutine);
+        _dissolveCoroutine = StartCoroutine(Dissolve(on));
+    }
+
+    void UpdateTileHighlight()
+    {
+        if (material == null) return;
+
+        Color targetColor = _baseColor;
+        Color emission = Color.black;
+
+        if (_isActiveTurnTile && isSelected)
+        {
+            targetColor = new Color(0.25f, 1f, 0.55f, 1f);
+            emission = new Color(0.15f, 0.9f, 0.45f, 1f) * 0.9f;
+        }
+        else if (_isActiveTurnTile)
+        {
+            targetColor = new Color(0.2f, 0.85f, 1f, 1f);
+            emission = new Color(0.1f, 0.65f, 0.9f, 1f) * 0.6f;
+        }
+
+        if (_hasBaseColor)
+        {
+            if (material.HasProperty("_BaseColor"))
+                material.SetColor("_BaseColor", targetColor);
+            if (material.HasProperty("_Color"))
+                material.SetColor("_Color", targetColor);
+        }
+
+        if (material.HasProperty("_EmissionColor"))
+        {
+            if (emission != Color.black)
+                material.EnableKeyword("_EMISSION");
+            material.SetColor("_EmissionColor", emission);
+        }
     }
 
     public void Select(bool isClicked)
@@ -49,6 +89,7 @@ public class ChessTile : MonoBehaviour
             return;
 
         isSelected = true;
+        UpdateTileHighlight();
 
         OnMouseSelected.Invoke(this);
     }
@@ -58,6 +99,7 @@ public class ChessTile : MonoBehaviour
         OnMouseDeSelected.Invoke(this);
 
         isSelected = false;
+        UpdateTileHighlight();
     }
 
     private IEnumerator LerpToPoint(Vector3 point)
@@ -87,31 +129,20 @@ public class ChessTile : MonoBehaviour
     private IEnumerator Dissolve(bool positive)
     {
         _isTurningOn = positive;
-        float dissolveSpeed;
-
-        if (positive)
-        {
-            dissolveSpeed = _dissolveSpeed;
-        }
-        else
-        {
-            dissolveSpeed = -_dissolveSpeed;
-        }
+        float dissolveSpeed = positive ? _dissolveSpeed : -_dissolveSpeed;
+        float target = positive ? 1f : -1f;
 
         while (_isTurningOn == positive)
         {
-            float addingDissolve =
-                Mathf.Clamp
-                (material.GetFloat("Dissolve") + 
-                dissolveSpeed * Time.fixedDeltaTime
-                , -1, 1);
+            float current = material.GetFloat("Dissolve");
+            float next = Mathf.Clamp(current + dissolveSpeed * Time.fixedDeltaTime, -1f, 1f);
+            material.SetFloat("Dissolve", next);
 
-            material.SetFloat("Dissolve", addingDissolve);
+            if (Mathf.Approximately(next, target))
+                break;
 
             yield return new WaitForFixedUpdate();
         }
-
-        material.SetFloat("Dissolve", 1);
     }
 
     private void Start()
@@ -122,6 +153,17 @@ public class ChessTile : MonoBehaviour
 
         material = _meshRenderer.material;
         material.SetFloat("Dissolve", 0);
+
+        if (material.HasProperty("_BaseColor"))
+        {
+            _baseColor = material.GetColor("_BaseColor");
+            _hasBaseColor = true;
+        }
+        else if (material.HasProperty("_Color"))
+        {
+            _baseColor = material.GetColor("_Color");
+            _hasBaseColor = true;
+        }
 
         ChessSystem.instance.tiles.Add(this);
         if (ChessSystem.instance.tiles.Count >= 64)
