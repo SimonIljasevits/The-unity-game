@@ -75,7 +75,7 @@ public class QuickGuideUI : MonoBehaviour
     {
         bool playerTurn = PlayerCharacterBase._currentPlayer != null && PlayerCharacterBase._currentPlayer.IsPlayerTurn;
         string status = playerTurn
-            ? "YOUR TURN - Click a highlighted tile  |  WASD/Arrows: Camera"
+            ? "YOUR TURN - Click a highlighted tile"
             : "OPPONENT TURN...";
 
         Rect bar = new Rect(14f, 14f, 430f, 34f);
@@ -128,7 +128,6 @@ public class QuickGuideUI : MonoBehaviour
 
         string guideText =
             "<b>• Move Figure:</b>  <color=#5CEEFF>Click</color> a highlighted tile on the board\n\n" +
-            "<b>• Camera View:</b>  <color=#5CEEFF>W A S D</color> / <color=#5CEEFF>Arrow Keys</color> to switch views\n\n" +
             "<b>• Combat Arena:</b>  <color=#5CEEFF>W A S D / Space</color> to move & jump, <color=#5CEEFF>Left Click</color> to shoot\n\n" +
             "<b>• Objective:</b>  Cross the board & defeat enemies in your path";
 
