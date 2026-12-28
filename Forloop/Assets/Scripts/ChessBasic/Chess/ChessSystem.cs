@@ -29,6 +29,7 @@ public class ChessSystem : MonoBehaviour
         }
     }
     public static ChessSystem instance;
+    public static bool isReadyToUse;
     public static UnityEvent _onReadyToUse = new UnityEvent();
     public static UnityEvent onNextStep = new UnityEvent();
     public List<ChessTile> tiles = new List<ChessTile>();
@@ -144,6 +145,9 @@ public class ChessSystem : MonoBehaviour
     private void Awake()
     {
         instance = this;
+        isReadyToUse = false;
+        _onReadyToUse.RemoveAllListeners();
+        onNextStep.RemoveAllListeners();
         QuickGuideUI.EnsureExists();
 
         _mainCamera = Camera.main;

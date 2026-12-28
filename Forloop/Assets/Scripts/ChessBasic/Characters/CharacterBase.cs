@@ -58,7 +58,14 @@ public class CharacterBase : MonoBehaviour, IComparer
     {
         _rigidbody = GetComponent<Rigidbody>();
 
-        ChessSystem._onReadyToUse.AddListener(() => StartCoroutine(Setup()));
+        if (ChessSystem.isReadyToUse)
+        {
+            StartCoroutine(Setup());
+        }
+        else
+        {
+            ChessSystem._onReadyToUse.AddListener(() => StartCoroutine(Setup()));
+        }
     }
 
     protected virtual IEnumerator Setup()

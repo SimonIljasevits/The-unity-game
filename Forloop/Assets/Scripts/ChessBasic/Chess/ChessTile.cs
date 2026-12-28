@@ -118,6 +118,7 @@ public class ChessTile : MonoBehaviour
         ChessSystem.instance.tiles.Add(this);
         if (ChessSystem.instance.tiles.Count >= 64)
         {
+            ChessSystem.isReadyToUse = true;
             ChessSystem._onReadyToUse.Invoke();
         }
     }
