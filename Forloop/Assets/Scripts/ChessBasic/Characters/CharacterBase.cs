@@ -11,7 +11,7 @@ public class CharacterBase : MonoBehaviour, IComparer
     public TileSlot characterType;
 
     protected Rigidbody _rigidbody;
-    protected float _spawnUpperPos = .5f;
+    protected float _spawnUpperPos = .08f;
     protected UnityEvent _OnRotationComplete = new UnityEvent();
     protected UnityEvent _OnMoveComplete = new UnityEvent();
     protected Coroutine _rotationInstance;
