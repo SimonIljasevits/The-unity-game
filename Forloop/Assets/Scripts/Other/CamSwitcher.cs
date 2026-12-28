@@ -22,6 +22,23 @@ public class CamSwitcher : MonoBehaviour
         _moveCam.Disable();
     }
 
+    private void Update()
+    {
+        if (QuickGuideUI.IsGuideOpen || _animator == null)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) ||
+            Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow))
+        {
+            _animator.Play("BoardView");
+        }
+        else if (Input.GetKeyDown(KeyCode.S) || Input.GetKeyDown(KeyCode.DownArrow) ||
+                 Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow))
+        {
+            _animator.Play("Overview");
+        }
+    }
+
     private void MoveCam(Vector2 direction)
     {
         if(direction.y > .5f)

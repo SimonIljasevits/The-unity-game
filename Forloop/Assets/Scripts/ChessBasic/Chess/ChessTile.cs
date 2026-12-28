@@ -24,8 +24,10 @@ public class ChessTile : MonoBehaviour
 
     public void Turn(bool on)
     {
-        if (_moveCoroutine != null) StopCoroutine(_moveCoroutine);
-        _moveCoroutine = StartCoroutine(LerpToPoint(on ? _standartPos + Vector3.up * 0.10f : _standartPos));
+        if (on)
+        {
+            transform.position = _standartPos;
+        }
 
         if (isSelected)
         {

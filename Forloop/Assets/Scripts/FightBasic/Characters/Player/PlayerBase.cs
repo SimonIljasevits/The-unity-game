@@ -17,7 +17,7 @@ public class PlayerBase : MonoBehaviour, IDamagable
     [SerializeField] protected InputActionReference _action;
     protected ActorBody _actorBody;
     protected bool _canBeDamaged = true;
-    protected float _horizontal, _verticalVelocity, _jumpTimer, _fallTimer, _currentHealth;
+    protected float _horizontal, _verticalVelocity, _groundY, _jumpTimer, _fallTimer, _currentHealth;
     protected float _afterDamageCooldown = 1f;
     protected Vector2 _velocity;
     bool _jumpBuffered;
@@ -112,6 +112,7 @@ public class PlayerBase : MonoBehaviour, IDamagable
     protected virtual void Start()
     {
         _actorBody = GetComponent<ActorBody>();
+        _groundY = transform.position.y;
     }
 
     protected virtual void OnEnable()
@@ -166,28 +167,40 @@ public class PlayerBase : MonoBehaviour, IDamagable
         else
             _velocity.x = 0f;
 
-        if (_actorBody.collisions.below && _verticalVelocity < 0f)
+        bool isGrounded = _actorBody.collisions.below || transform.position.y <= _groundY + 0.01f;
+
+        if (isGrounded && _verticalVelocity < 0f)
             _verticalVelocity = 0f;
         if (_actorBody.collisions.above && _verticalVelocity > 0f)
             _verticalVelocity = 0f;
 
-        if (_jumpBuffered && _actorBody.collisions.below)
+        if (_jumpBuffered && isGrounded)
         {
             _verticalVelocity = _jumpSpeed;
             _jumpBuffered = false;
         }
-        else if (_jumpBuffered && !_actorBody.collisions.below)
+        else if (_jumpBuffered && !isGrounded)
         {
             _jumpBuffered = false;
         }
 
-        if ((Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) && !_actorBody.collisions.below)
+        if ((Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) && !isGrounded)
             _verticalVelocity = Mathf.Min(_verticalVelocity, -12f);
 
-        _verticalVelocity += _gravity * Time.fixedDeltaTime;
+        if (!isGrounded || _verticalVelocity > 0f)
+            _verticalVelocity += _gravity * Time.fixedDeltaTime;
+
         _velocity.y = _verticalVelocity * Time.fixedDeltaTime;
 
         _actorBody.Move(_velocity);
         _velocity = Vector2.zero;
+
+        if (transform.position.y < _groundY)
+        {
+            Vector3 clamped = transform.position;
+            clamped.y = _groundY;
+            transform.position = clamped;
+            _verticalVelocity = 0f;
+        }
     }
 }
