@@ -17,6 +17,7 @@ public class PlayerCharacterBase : CharacterBase
     {
         _currentTiles = ChessSystem.OverlapBox(boardPos, true);
         _isPlayerTurn = true;
+        ChessSystem.RefreshDangerMarkers(true);
 
         foreach(ChessTile tile in _currentTiles)
         {
@@ -47,6 +48,8 @@ public class PlayerCharacterBase : CharacterBase
     private void ExecuteMove(ChessTile tile)
     {
         _isPlayerTurn = false;
+        GameAudio.PlayTileClick();
+        ChessSystem.RefreshDangerMarkers(false);
         MoveToPoint(tile.pos);
 
         foreach (ChessTile stile in _currentTiles)

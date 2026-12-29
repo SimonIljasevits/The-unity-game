@@ -19,10 +19,22 @@ public class EnemyBase : CharacterBase
 
     public void Remove()
     {
+        QuickGuideUI.EnemiesDefeated++;
         ChessSystem.ConvertCordinates(boardPos).tileSlot =
             TileSlot.Open;
         ChessSystem.instance.characters.Remove(this);
         Destroy(gameObject);
+    }
+
+    public bool TryGetNextMove(out Vector2 nextPos)
+    {
+        if (_meshRenderer != null && _meshRenderer.enabled && _currentPathNum < _path.Length)
+        {
+            nextPos = _path[_currentPathNum];
+            return true;
+        }
+        nextPos = boardPos;
+        return false;
     }
 
     public override void OnYourStep()

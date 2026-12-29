@@ -22,15 +22,22 @@ public class PlayerBase : MonoBehaviour, IDamagable
     protected Vector2 _velocity;
     bool _jumpBuffered;
 
+    public float CurrentHealth => _currentHealth;
+    public float MaxHealth => _maxHealth;
+
     public void Damage(int damage)
     {
         if (!_canBeDamaged || !canBeDamaged) return;
 
         _currentHealth -= damage;
+        GameAudio.PlayHit();
+        if (LocationManager.instance != null)
+            GameAudio.ShakeCamera(LocationManager.instance.GetComponentInChildren<Camera>(), 0.18f, 0.16f);
 
         if(_currentHealth <= 0)
         {
             Death();
+            return;
         }
 
         StartCoroutine(AfterDamageCooldown());
@@ -98,8 +105,8 @@ public class PlayerBase : MonoBehaviour, IDamagable
 
     protected void Death()
     {
-        SceneManager.LoadScene("Main");
-        Destroy(gameObject);
+        QuickGuideUI.ShowDefeat();
+        gameObject.SetActive(false);
     }
 
     protected virtual void Awake()

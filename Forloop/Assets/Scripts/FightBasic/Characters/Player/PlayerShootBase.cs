@@ -48,6 +48,7 @@ public class PlayerShootBase : PlayerBase
         Instantiate(bullet, _bulletSpawn.position, 
             _bulletSpawn.rotation);
 
+        GameAudio.PlayShoot();
         StartCoroutine(ShootCooldown(_shootCooldown));
 
         _onShoot.Invoke();

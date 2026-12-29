@@ -21,6 +21,33 @@ public class ChessTile : MonoBehaviour
     private Coroutine _dissolveCoroutine;
     private Coroutine _moveCoroutine;
     private LerpingDirection _curDir;
+    private GameObject _dangerMarker;
+
+    public void SetDanger(bool danger)
+    {
+        if (danger && _dangerMarker == null)
+        {
+            _dangerMarker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            _dangerMarker.name = "DangerMarker";
+            Destroy(_dangerMarker.GetComponent<Collider>());
+            _dangerMarker.transform.position = _standartPos + Vector3.up * 0.012f;
+            _dangerMarker.transform.localScale = new Vector3(0.016f, 0.004f, 0.016f);
+            _dangerMarker.transform.SetParent(transform, true);
+
+            var rend = _dangerMarker.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                Shader s = Shader.Find("Sprites/Default");
+                if (s == null) s = Shader.Find("Standard");
+                Material m = new Material(s);
+                m.color = new Color(1f, 0.22f, 0.22f, 0.85f);
+                rend.material = m;
+            }
+        }
+
+        if (_dangerMarker != null)
+            _dangerMarker.SetActive(danger);
+    }
 
     public void Turn(bool on)
     {

@@ -43,6 +43,25 @@ public class ChessSystem : MonoBehaviour
     public static void NextHalfStep(float duration = .06f)
     {
         instance.StartCoroutine(instance.NextHalfStepCooldown(duration));
+    }
+
+    public static void RefreshDangerMarkers(bool show)
+    {
+        if (instance == null) return;
+        foreach (ChessTile tile in instance.tiles)
+        {
+            if (tile != null) tile.SetDanger(false);
+        }
+        if (!show) return;
+
+        foreach (CharacterBase ch in instance.characters)
+        {
+            if (ch is EnemyBase enemy && enemy.TryGetNextMove(out Vector2 nextPos))
+            {
+                ChessTile target = ConvertCordinates(nextPos);
+                if (target != null) target.SetDanger(true);
+            }
+        }
     } 
 
     public static ChessTile ConvertCordinates(Vector2 cordinates)
@@ -149,6 +168,7 @@ public class ChessSystem : MonoBehaviour
         _onReadyToUse.RemoveAllListeners();
         onNextStep.RemoveAllListeners();
         QuickGuideUI.EnsureExists();
+        GameAudio.EnsureExists();
 
         _mainCamera = Camera.main;
 

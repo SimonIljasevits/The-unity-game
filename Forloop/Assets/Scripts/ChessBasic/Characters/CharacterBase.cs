@@ -142,6 +142,7 @@ public class CharacterBase : MonoBehaviour, IComparer
 
     protected IEnumerator MoveToPos(Vector2 boardPos)
     {
+        GameAudio.PlayPieceMove();
         Vector3 startPos = transform.position;
         Vector3 endPos = ChessSystem.ConvertCordinates(boardPos).transform.position;
         endPos.y = startPos.y;
@@ -168,8 +169,7 @@ public class CharacterBase : MonoBehaviour, IComparer
 
         if (characterType == TileSlot.Player && boardPos.y == 7)
         {
-            print("bounds");
-            // TODO: Another chess starts here
+            QuickGuideUI.ShowVictory();
             yield break;
         }
 

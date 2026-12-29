@@ -8,6 +8,7 @@ public class EnemyFightBase : MonoBehaviour, IDamagable
 {
     public static EnemyFightBase currentEnemy;
     public int currentHealth;
+    public int MaxHealth { get; private set; }
 
     protected ActorBody _actorBody;
     protected Vector2 _spawnPoint;
@@ -18,6 +19,9 @@ public class EnemyFightBase : MonoBehaviour, IDamagable
         if (_isKilled) return;
 
         currentHealth -= damage;
+        GameAudio.PlayHit();
+        if (LocationManager.instance != null)
+            GameAudio.ShakeCamera(LocationManager.instance.GetComponentInChildren<Camera>(), 0.10f, 0.10f);
 
         if (currentHealth <= 0)
         {
@@ -47,6 +51,7 @@ public class EnemyFightBase : MonoBehaviour, IDamagable
 
     protected virtual void Start()
     {
+        MaxHealth = Mathf.Max(1, currentHealth);
         _actorBody = GetComponent<ActorBody>();
 
         currentEnemy = this;
