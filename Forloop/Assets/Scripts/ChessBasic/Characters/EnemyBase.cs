@@ -8,7 +8,9 @@ public class EnemyBase : CharacterBase
     [SerializeField] protected int _instantiateOnStep;
     [SerializeField] protected GameObject _fightEnemy;
     [SerializeField] protected float _lightMaxIntensity, _lightTurnSpeed;
-    [SerializeField] protected Vector2[] _path;
+    [SerializeField] public Vector2[] _path;
+    public bool loopPath = true;
+    public bool isHunter = false;
     protected int _currentPathNum;
     protected MeshRenderer _meshRenderer;
     protected BoxCollider _collider;
@@ -28,13 +30,45 @@ public class EnemyBase : CharacterBase
 
     public bool TryGetNextMove(out Vector2 nextPos)
     {
-        if (_meshRenderer != null && _meshRenderer.enabled && _currentPathNum < _path.Length)
+        if (_meshRenderer != null && _meshRenderer.enabled)
         {
-            nextPos = _path[_currentPathNum];
-            return true;
+            if (isHunter && TryPickHunterTile(out nextPos))
+                return true;
+
+            if (_path != null && _path.Length > 0)
+            {
+                int idx = _currentPathNum < _path.Length ? _currentPathNum : (loopPath ? 0 : -1);
+                if (idx >= 0)
+                {
+                    nextPos = _path[idx];
+                    return true;
+                }
+            }
         }
         nextPos = boardPos;
         return false;
+    }
+
+    bool TryPickHunterTile(out Vector2 bestPos)
+    {
+        bestPos = boardPos;
+        if (PlayerCharacterBase._currentPlayer == null) return false;
+
+        Vector2 playerPos = PlayerCharacterBase._currentPlayer.boardPos;
+        float bestDist = Vector2.Distance(boardPos, playerPos);
+        bool found = false;
+
+        foreach (ChessTile tile in ChessSystem.OverlapBox(boardPos, true))
+        {
+            float d = Vector2.Distance(tile.pos, playerPos);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                bestPos = tile.pos;
+                found = true;
+            }
+        }
+        return found;
     }
 
     public override void OnYourStep()
@@ -45,17 +79,45 @@ public class EnemyBase : CharacterBase
             return;
         }
 
-        if (_currentPathNum < _path.Length)
+        // If already adjacent to player, engage immediately
+        foreach (ChessTile adj in ChessSystem.OverlapBox(boardPos, false))
+        {
+            if (adj.tileSlot == TileSlot.Player)
+            {
+                TryStartFight();
+                return;
+            }
+        }
+
+        if (isHunter && TryPickHunterTile(out Vector2 huntPos))
         {
             _OnMoveComplete.RemoveAllListeners();
             _OnMoveComplete.AddListener(() => StartFight());
-            MoveToPoint(_path[_currentPathNum]);
-            _currentPathNum++;
+            MoveToPoint(huntPos);
+            return;
         }
-        else
+
+        if (_path != null && _path.Length > 0)
         {
-            TryStartFight();
+            if (_currentPathNum >= _path.Length)
+            {
+                if (loopPath) _currentPathNum = 0;
+                else { TryStartFight(); return; }
+            }
+
+            Vector2 nextPos = _path[_currentPathNum];
+            _currentPathNum++;
+            ChessTile target = ChessSystem.ConvertCordinates(nextPos);
+            if (target != null && target.tileSlot == TileSlot.Open)
+            {
+                _OnMoveComplete.RemoveAllListeners();
+                _OnMoveComplete.AddListener(() => StartFight());
+                MoveToPoint(nextPos);
+                return;
+            }
         }
+
+        TryStartFight();
     }
 
     protected override void Start()
@@ -63,6 +125,10 @@ public class EnemyBase : CharacterBase
         base.Start();
 
         _meshRenderer = GetComponentInChildren<MeshRenderer>();
+        if (isHunter && _meshRenderer != null)
+        {
+            _meshRenderer.material.color = new Color(0.9f, 0.25f, 0.25f, 1f);
+        }
 
         _collider = GetComponent<BoxCollider>();
         _collider.isTrigger = true;

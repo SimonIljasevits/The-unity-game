@@ -31,8 +31,9 @@ public class PlayerBase : MonoBehaviour, IDamagable
 
         _currentHealth -= damage;
         GameAudio.PlayHit();
+        QuickGuideUI.TriggerDamageFlash();
         if (LocationManager.instance != null)
-            GameAudio.ShakeCamera(LocationManager.instance.GetComponentInChildren<Camera>(), 0.18f, 0.16f);
+            GameAudio.ShakeCamera(LocationManager.instance.GetComponentInChildren<Camera>(), 0.22f, 0.18f);
 
         if(_currentHealth <= 0)
         {
@@ -57,38 +58,19 @@ public class PlayerBase : MonoBehaviour, IDamagable
 
         while (!_canBeDamaged)
         {
-            if (alpha)
+            foreach (SpriteRenderer sprite in sprites)
             {
-                foreach (SpriteRenderer sprite in sprites)
-                {
-                    var newColor = sprite.color;
-                    newColor.a = .5f;
-
-                    sprite.color = newColor;
-                }
-            }
-            else
-            {
-                foreach (SpriteRenderer sprite in sprites)
-                {
-                    var newColor = sprite.color;
-                    newColor.a = 1;
-
-                    sprite.color = newColor;
-                }
+                sprite.color = alpha ? new Color(1f, 0.35f, 0.35f, 0.55f) : Color.white;
             }
 
             alpha = !alpha;
 
-            yield return new WaitForSeconds(.2f);
+            yield return new WaitForSeconds(.12f);
         }
 
         foreach (SpriteRenderer sprite in sprites)
         {
-            var newColor = sprite.color;
-            newColor.a = 1;
-
-            sprite.color = newColor;
+            sprite.color = Color.white;
         }
     }
 

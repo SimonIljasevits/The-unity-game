@@ -54,6 +54,14 @@ public class QuickGuideUI : MonoBehaviour
     Texture2D _enemyHpTex;
     Texture2D _winAccentTex;
     Texture2D _loseAccentTex;
+    Texture2D _damageFlashTex;
+    float _damageFlashAlpha;
+
+    public static void TriggerDamageFlash()
+    {
+        EnsureExists();
+        instance._damageFlashAlpha = 0.55f;
+    }
 
     void Awake()
     {
@@ -78,6 +86,7 @@ public class QuickGuideUI : MonoBehaviour
         _enemyHpTex = MakeTex(new Color(0.92f, 0.24f, 0.24f, 1f));
         _winAccentTex = MakeTex(new Color(0.2f, 0.92f, 0.5f, 1f));
         _loseAccentTex = MakeTex(new Color(0.95f, 0.28f, 0.28f, 1f));
+        _damageFlashTex = MakeTex(new Color(0.95f, 0.1f, 0.1f, 1f));
     }
 
     Texture2D MakeTex(Color c)
@@ -90,6 +99,9 @@ public class QuickGuideUI : MonoBehaviour
 
     void Update()
     {
+        if (_damageFlashAlpha > 0f)
+            _damageFlashAlpha = Mathf.Max(0f, _damageFlashAlpha - Time.deltaTime * 2.2f);
+
         if (IsVictory || IsDefeat)
         {
             if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.R))
@@ -133,6 +145,14 @@ public class QuickGuideUI : MonoBehaviour
         {
             DrawHudBar();
             DrawFightHealthBars();
+        }
+
+        if (_damageFlashAlpha > 0f && _damageFlashTex != null)
+        {
+            Color prev = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, _damageFlashAlpha);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _damageFlashTex);
+            GUI.color = prev;
         }
     }
 

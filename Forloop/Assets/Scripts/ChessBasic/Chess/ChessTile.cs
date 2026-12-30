@@ -22,6 +22,33 @@ public class ChessTile : MonoBehaviour
     private Coroutine _moveCoroutine;
     private LerpingDirection _curDir;
     private GameObject _dangerMarker;
+    private GameObject _goalMarker;
+
+    public void SetGoal(bool goal)
+    {
+        if (goal && _goalMarker == null)
+        {
+            _goalMarker = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            _goalMarker.name = "GoalMarker";
+            Destroy(_goalMarker.GetComponent<Collider>());
+            _goalMarker.transform.position = _standartPos + Vector3.up * 0.008f;
+            _goalMarker.transform.localScale = new Vector3(0.036f, 0.003f, 0.036f);
+            _goalMarker.transform.SetParent(transform, true);
+
+            var rend = _goalMarker.GetComponent<Renderer>();
+            if (rend != null)
+            {
+                Shader s = Shader.Find("Sprites/Default");
+                if (s == null) s = Shader.Find("Standard");
+                Material m = new Material(s);
+                m.color = new Color(0.2f, 0.95f, 0.55f, 0.55f);
+                rend.material = m;
+            }
+        }
+
+        if (_goalMarker != null)
+            _goalMarker.SetActive(goal);
+    }
 
     public void SetDanger(bool danger)
     {
@@ -143,6 +170,9 @@ public class ChessTile : MonoBehaviour
         material.SetFloat("Dissolve", 0);
 
         ChessSystem.instance.tiles.Add(this);
+        if (pos.y == 7)
+            SetGoal(true);
+
         if (ChessSystem.instance.tiles.Count >= 64)
         {
             ChessSystem.isReadyToUse = true;
