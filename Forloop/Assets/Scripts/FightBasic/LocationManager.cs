@@ -27,21 +27,16 @@ public class LocationManager : MonoBehaviour
         Camera cam = GetComponentInChildren<Camera>(true);
         if (cam != null)
         {
-            cam.backgroundColor = new Color(0.42f, 0.58f, 0.78f, 1f);
+            cam.backgroundColor = new Color(0.14f, 0.18f, 0.26f, 1f);
             GameObject lightGo = new GameObject("ArenaFillLight");
             lightGo.transform.SetParent(transform, false);
             lightGo.transform.rotation = Quaternion.Euler(25f, -15f, 0f);
             Light l = lightGo.AddComponent<Light>();
             l.type = LightType.Directional;
-            l.intensity = 1.6f;
-            l.color = new Color(1f, 0.98f, 0.94f, 1f);
+            l.intensity = 0.35f;
+            l.color = new Color(0.95f, 0.96f, 1f, 1f);
             l.cullingMask = cam.cullingMask;
         }
-
-        // Disable dark post-processing volume in 2D arena if present
-        Transform vol = transform.Find("Fight Volume");
-        if (vol != null)
-            vol.gameObject.SetActive(false);
     }
 
     private void Awake()
