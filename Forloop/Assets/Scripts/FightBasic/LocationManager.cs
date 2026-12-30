@@ -33,7 +33,7 @@ public class LocationManager : MonoBehaviour
             lightGo.transform.rotation = Quaternion.Euler(25f, -15f, 0f);
             Light l = lightGo.AddComponent<Light>();
             l.type = LightType.Directional;
-            l.intensity = 0.35f;
+            l.intensity = 0.5f;
             l.color = new Color(0.95f, 0.96f, 1f, 1f);
             l.cullingMask = cam.cullingMask;
         }
