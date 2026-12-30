@@ -9,6 +9,8 @@ public class FightManager : MonoBehaviour
     public static void StartFight(GameObject location, GameObject player, 
         GameObject enemy, EnemyBase chessEnemy)
     {
+        CamSwitcher.SwitchToBoardView();
+
         Instantiate(location).GetComponent<LocationManager>().Setup
             (enemy, 
             player);

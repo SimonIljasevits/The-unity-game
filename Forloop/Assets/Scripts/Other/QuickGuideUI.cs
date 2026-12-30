@@ -162,7 +162,7 @@ public class QuickGuideUI : MonoBehaviour
         bool playerTurn = !inFight && PlayerCharacterBase._currentPlayer != null && PlayerCharacterBase._currentPlayer.IsPlayerTurn;
         string status = inFight
             ? "COMBAT ARENA - WASD/Space: Move & Jump | Click: Shoot"
-            : (playerTurn ? "YOUR TURN - Click a highlighted tile" : "OPPONENT TURN...");
+            : (playerTurn ? "YOUR TURN - Click tile | [W/S/V] View" : "OPPONENT TURN...");
 
         Rect bar = new Rect(14f, 14f, 470f, 34f);
         GUI.DrawTexture(bar, _cardTex);
@@ -220,7 +220,7 @@ public class QuickGuideUI : MonoBehaviour
         GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), _bgTex);
 
         float w = Mathf.Min(500f, Screen.width - 40f);
-        float h = 340f;
+        float h = 375f;
         Rect card = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
 
         GUI.DrawTexture(card, _cardTex);
@@ -247,11 +247,12 @@ public class QuickGuideUI : MonoBehaviour
 
         string guideText =
             "<b>• Move Figure:</b>  <color=#5CEEFF>Click</color> a highlighted tile on the board\n\n" +
+            "<b>• Camera View:</b>  <color=#5CEEFF>W / S</color> or <color=#5CEEFF>V</color> to toggle Top-Down & Normal view\n\n" +
             "<b>• Danger Preview:</b>  <color=#FF6666>Red</color> markers show where enemies move next\n\n" +
             "<b>• Combat Arena:</b>  <color=#5CEEFF>W A S D / Space</color> to move & jump, <color=#5CEEFF>Left Click</color> to shoot\n\n" +
             "<b>• Objective:</b>  Reach the far row (row 8) & defeat enemies!";
 
-        GUI.Label(new Rect(card.x + 28f, card.y + 92f, card.width - 56f, 165f), guideText, bodyStyle);
+        GUI.Label(new Rect(card.x + 28f, card.y + 92f, card.width - 56f, 200f), guideText, bodyStyle);
 
         Rect btnRect = new Rect(card.x + (card.width - 200f) * 0.5f, card.yMax - 64f, 200f, 42f);
         GUIStyle btnStyle = new GUIStyle(GUI.skin.button);
